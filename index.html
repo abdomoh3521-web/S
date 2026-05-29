@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyOS - منصتك التعليمية الذكية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- لتهيئة تثبيت الموقع كتطبيق على الموبايل -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIlN0dWR5T1MiLAogICJzaG9ydF9uYW1lIjogIlN0dWR5T1MiLAogICJzdGFydF91cmwiOiAiLi9pbmRleHeaderbWwiLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmNGY2ZmEiLAogICJ0aGVtZV9jb2xvciI6ICIjNjM2NmYxIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiaHR0cHM6Ly9jZG4tY29ucy1wbmcuZmxhdGljb24uY29tLzUxMi8yOTkxLzI5OTE5NDYucG5nIiwKICAgICAgInNpemVzIjogIjUxMng1MTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9wbmciCiAgICB9CiAgXQp9">
+</head>
+<body class="light-mode">
+
+    <!-- زر تثبيت التطبيق على الموبايل (يظهر لو متاح) -->
+    <div id="pwa-install-banner" class="pwa-banner" style="display: none;">
+        <span>تنزيل StudyOS كتطبيق على هاتفك؟</span>
+        <button id="pwa-btn" class="btn primary-btn sm">تنزيل الآن</button>
+    </div>
+
+    <!-- واجهة تسجيل الدخول -->
+    <div id="auth-view" class="view active">
+        <div class="auth-container glass-card">
+            <div class="logo"><i class="fa-solid fa-graduation-cap"></i> StudyOS</div>
+            <h2 id="auth-title">مرحباً بك في StudyOS</h2>
+            <form id="auth-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="auth-name" placeholder="اكتب اسمك هنا..." required>
+                </div>
+                <button type="submit" class="btn primary-btn full-width">ابدأ المذاكرة الآن</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- الواجهة الرئيسية -->
+    <div id="app-view" class="view">
+        <!-- القائمة الجانبية -->
+        <aside class="sidebar glass-card">
+            <div class="logo-area">
+                <div class="logo-title">StudyOS <i class="fa-solid fa-graduation-cap"></i></div>
+                <div class="logo-sub">نظم مذاكرتك، وصل لهدفك</div>
+            </div>
+            <nav id="main-nav">
+                <a href="#" class="nav-item active" data-target="dashboard"><i class="fa-solid fa-house"></i> الرئيسية</a>
+                <a href="#" class="nav-item" data-target="study-methods"><i class="fa-solid fa-lightbulb"></i> طرق المذاكرة الفعالة</a>
+            </nav>
+            <button id="logout-btn" class="btn outline-btn full-width text-danger"><i class="fa-solid fa-right-from-bracket"></i> خروج</button>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <header class="header-navbar">
+                <div class="header-right">
+                    <div class="user-avatar-zone">
+                        <img src="" id="header-avatar" alt="User">
+                    </div>
+                    <span id="header-user-name">المستخدم</span>
+                    <button id="theme-toggle" class="header-icon-btn"><i class="fa-solid fa-moon"></i></button>
+                </div>
+                <div class="date-badge"><i class="fa-solid fa-calendar-days"></i> <span id="live-date"></span></div>
+            </header>
+
+            <!-- 1. لوحة التحكم الرئيسية (Dashboard) -->
+            <div id="dashboard" class="content-section active">
+                <!-- كارت الترحيب والإحصائيات العلوي -->
+                <div class="welcome-stats-card gradient-purple-bg">
+                    <div class="welcome-info-header">
+                        <h2 id="welcome-message">مرحباً! 👋</h2>
+                        <p>جاهز ليوم جديد من التفوق؟</p>
+                    </div>
+                    <div class="stats-indicators-grid">
+                        <div class="indicator-item">
+                            <div class="indicator-icon-circle"><i class="fa-solid fa-list-check"></i></div>
+                            <div>
+                                <span class="indicator-val" id="total-tasks-count">0</span>
+                                <span class="indicator-lbl">إجمالي المهام</span>
+                            </div>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="indicator-icon-circle"><i class="fa-solid fa-star"></i></div>
+                            <div>
+                                <span class="indicator-val" id="done-tasks-count">0</span>
+                                <span class="indicator-lbl">مهام منجزة</span>
+                            </div>
+                        </div>
+                        <div class="indicator-item progress-linear-container">
+                            <span class="indicator-lbl">التقدم اليومي</span>
+                            <span class="indicator-val" id="progress-percent-text">0%</span>
+                            <div class="bar-bg"><div class="bar-fill" id="progress-bar-fill" style="width: 0%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تقسيم الـ Grid الأساسي للشاشة ليطابق الصورة -->
+                <div class="dashboard-layout-grid">
+                    <!-- يمين: الأداء الأسبوعي والمواد الضعيفة -->
+                    <div class="grid-side-column">
+                        <div class="glass-card">
+                            <h3>أداء هذا الأسبوع</h3>
+                            <div class="chart-wrapper-div">
+                                <canvas id="weeklyPerformanceChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="glass-card">
+                            <h3>مستويات المواد</h3>
+                            <div class="subject-level-item">
+                                <span>الكيمياء</span>
+                                <div class="level-bar-bg"><div class="level-bar-fill chemistry" style="width: 75%;">75%</div></div>
+                            </div>
+                            <div class="subject-level-item">
+                                <span>الفيزياء</span>
+                                <div class="level-bar-bg"><div class="level-bar-fill physics" style="width: 60%;">60%</div></div>
+                            </div>
+                            <div class="subject-level-item">
+                                <span>الرياضيات</span>
+                                <div class="level-bar-bg"><div class="level-bar-fill math" style="width: 90%;">90%</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- منتصف: إضافة وإدارة المهام والجدول اليومي -->
+                    <div class="grid-main-column">
+                        <div class="glass-card">
+                            <h3>إضافة خطة / مهمة يومية جديدة</h3>
+                            <div class="task-input-row">
+                                <input type="text" id="task-input-text" placeholder="مثال: مذاكرة الاتزان الكيميائي صـ 24...">
+                                <select id="task-subject-select">
+                                    <option value="chemistry">🧪 كيمياء</option>
+                                    <option value="physics">⚡ فيزياء</option>
+                                    <option value="math">📐 رياضيات</option>
+                                    <option value="english">🔤 إنجليزي</option>
+                                </select>
+                                <button id="add-task-btn" class="btn primary-btn"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h3>جدول المهام اليومية والخطط</h3>
+                            <div id="tasks-list-container" class="tasks-list">
+                                <!-- المهام تضاف هنا ديناميكياً -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- يسار: مؤقت البومودورو المطور القابل للتحكم -->
+                    <div class="grid-left-column">
+                        <div class="glass-card text-center pomodoro-card">
+                            <h3><i class="fa-solid fa-stopwatch text-primary"></i> مؤقت التركيز (Pomodoro)</h3>
+                            <p class="text-muted">اضبط وقتك المفضل وابدأ المذاكرة</p>
+                            
+                            <!-- التحكم في الوقت -->
+                            <div class="pomo-control-panel">
+                                <button id="pomo-minus" class="btn outline-btn-sm"><i class="fa-solid fa-minus"></i></button>
+                                <span id="pomo-minutes-setting">25</span> دقيقة
+                                <button id="pomo-plus" class="btn outline-btn-sm"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+
+                            <div class="timer-display" id="main-timer-display">25:00</div>
+                            
+                            <div class="timer-buttons-row">
+                                <button id="timer-start-btn" class="btn primary-btn">ابدأ الجلسة</button>
+                                <button id="timer-reset-btn" class="btn outline-btn">إعادة ضبط</button>
+                            </div>
+                        </div>
+
+                        <div class="glass-card quote-card text-center">
+                            <i class="fa-solid fa-quote-right quote-icon"></i>
+                            <p class="quote-text">"النجاح هو مجموعة جهود صغيرة تتكرر يوماً بعد يوم."</p>
+                            <span class="quote-author">- روبرت كولير</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. قسم طرق المذاكرة الفعالة -->
+            <div id="study-methods" class="content-section">
+                <div class="glass-card">
+                    <h2><i class="fa-solid fa-lightbulb text-primary"></i> استراتيجيات وطرق المذاكرة الفعالة</h2>
+                    <p class="text-muted mt-10">اختر الطريقة المناسبة لنوع المادة لتوفير وقتك ومجهودك:</p>
+                    
+                    <div class="methods-grid">
+                        <div class="method-box">
+                            <h4>1. تقنية بومودورو (Pomodoro Technique)</h4>
+                            <p>تعتمد على التركيز الكامل لمدة 25 دقيقة (جلسة مذاكرة)، تليها 5 دقائق راحة. بعد 4 جلسات خذ راحة طويلة (15-30 دقيقة). ممتازة للمواد الطويلة لمنع التشتت.</p>
+                        </div>
+                        <div class="method-box">
+                            <h4>2. تقنية فاينمان (Feynman Technique)</h4>
+                            <p>اشرح المفهوم أو الدرس لشخص آخر (أو تخيل ذلك) بأسلوب مبسط جداً بدون تعقيد. إذا تعثرت في الشرح، فذلك يعني أنك بحاجة لإعادة قراءة هذا الجزء.</p>
+                        </div>
+                        <div class="method-box">
+                            <h4>3. الاستدعاء النشط (Active Recall)</h4>
+                            <p>بدلاً من إعادة قراءة الكتاب بشكل سلبي، قم بإغلاقه واختبر نفسك فوراً بطرح أسئلة ومحاولة الإجابة عليها من ذاكرتك لتقوية الروابط العصبية للمعلومة.</p>
+                        </div>
+                        <div class="method-box">
+                            <h4>4. التكرار المتباعد (Spaced Repetition)</h4>
+                            <p>راجع المعلومة على فترات زمنية متباعدة (بعد يوم، ثم 3 أيام، ثم أسبوع، ثم شهر). هذا يمنع دماغك من الدخول في منحنى النسيان ويحفظها في الذاكرة طويلة المدى.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container"></div>
+    <script src="script.js"></script>
+</body>
+</html>
